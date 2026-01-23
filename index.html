@@ -1,82 +1,45 @@
-<!DOCTYPE html><html lang="ru">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <title>Arbitrage WebApp</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #0f1115;
-      color: #fff;
-      margin: 0;
-      padding: 16px;
-    }
-    h1 { font-size: 20px; margin-bottom: 12px; }
-    .card {
-      background: #1a1d24;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-    }
-    .row { display: flex; justify-content: space-between; margin: 6px 0; }
-    .green { color: #4ade80; }
-    .red { color: #f87171; }
-    button {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: #3b82f6;
-      color: #fff;
-      font-size: 16px;
-      margin-top: 10px;
-    }
-    input {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      margin-top: 6px;
-      background: #0f1115;
-      color: #fff;
-    }
-    label { font-size: 13px; opacity: 0.8; }
-  </style>
+<meta charset="UTF-8">
+<title>Scanner</title>
+<style>
+body {background:#111;color:#fff;font-family:Arial}
+#scanBtn {
+  position:fixed;top:10px;left:10px;
+  padding:10px 20px;font-size:16px;
+  border:none;border-radius:8px;
+  background:#2ea6ff;color:white;
+}
+#results {margin-top:60px;white-space:pre-wrap}
+</style>
 </head>
 <body>
-  <h1>📱 Arbitrage WebApp (Demo)</h1>  <div class="card">
-    <div class="row"><b>Пара</b><span>RYZE/USDT</span></div>
-    <div class="row green"><b>Купить</b><span>GateX — 502.75</span></div>
-    <div class="row red"><b>Продать</b><span>CoinMax — 510.50</span></div>
-    <div class="row"><b>Спред</b><span>1.54%</span></div>
-  </div>  <div class="card">
-    <b>🔁 Оборот за круг</b>
-    <label>Сумма в USDT</label>
-    <input id="roundInput" type="number" value="200" />
-    <button onclick="updateRound()">Сохранить</button>
-    <div id="roundStatus" style="margin-top:6px;font-size:13px;opacity:0.8;"></div>
-  </div>  <div class="card">
-    <b>📤 Сети вывода</b>
-    <div class="row"><span>ERC20</span><span>💰 +2.58 USDT</span></div>
-    <div class="row"><span>BEP20</span><span>💰 +2.83 USDT</span></div>
-    <div class="row"><span>TRC20</span><span>🔻 -0.46 USDT</span></div>
-  </div><button onclick="closeApp()">Закрыть</button>
+<button id="scanBtn">Скан</button>
+<div id="results">Нажми «Скан»</div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+<script>
+const API = "http://192.168.10.105:5000";
 
-    function updateRound() {
-      const val = document.getElementById('roundInput').value;
-      document.getElementById('roundStatus').innerText = 'Сохранено: ' + val + ' USDT';
+document.getElementById("scanBtn").onclick = async () => {
+  document.getElementById("results").innerText = "Сканирую...";
+  await fetch(API + "/scan");
+  check();
+};
 
-      // Отправка данных боту
-      tg.sendData(JSON.stringify({ type: 'set_round', value: val }));
+async function check(){
+  const r = await fetch(API + "/result");
+  const d = await r.json();
+  if(d.scanning){
+    setTimeout(check,1500);
+  } else {
+    if(d.results.length===0){
+      results.innerText="Спредов нет";
+    } else {
+      results.innerText=d.results.join("\n\n");
     }
-
-    function closeApp() {
-      tg.close();
-    }
-  </script></body>
+  }
+}
+</script>
+</body>
 </html>
